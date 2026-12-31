@@ -1,0 +1,4 @@
+note_id,property,date,role,plan_row_id,text
+h8-N1,CC,2027-01-06,Food service attendants,history-8-CC-2-fsa-2,Synthetic reception preparation noted; this context does not establish why staffing changed.
+h8-N2,DT,2027-01-05,Front desk,,"Synthetic late arrival window noted; review coverage, not scheduler motive."
+h8-N3,CS,2027-01-09,Maintenance,,Unrelated equipment inspection; not evidence for other dates or roles.

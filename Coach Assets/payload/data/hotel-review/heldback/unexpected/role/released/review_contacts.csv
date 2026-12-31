@@ -1,0 +1,13 @@
+property,route_target,contact_name,contact_role,channel
+CC,area operations,Elizabeth Moore,VP Hotel Operations,in-app
+CC,labor relations,Corey Gray,scheduling lead,in-app
+CC,forecasting lead,Rama Gokhale,Workforce Analytics Manager,in-app
+DT,area operations,Elizabeth Moore,VP Hotel Operations,in-app
+DT,labor relations,Corey Gray,scheduling lead,in-app
+DT,forecasting lead,Rama Gokhale,Workforce Analytics Manager,in-app
+AP,area operations,Elizabeth Moore,VP Hotel Operations,in-app
+AP,labor relations,Corey Gray,scheduling lead,in-app
+AP,forecasting lead,Rama Gokhale,Workforce Analytics Manager,in-app
+CS,area operations,Elizabeth Moore,VP Hotel Operations,in-app
+CS,labor relations,Corey Gray,scheduling lead,in-app
+CS,forecasting lead,Rama Gokhale,Workforce Analytics Manager,in-app

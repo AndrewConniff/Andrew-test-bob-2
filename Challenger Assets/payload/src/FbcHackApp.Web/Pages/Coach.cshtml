@@ -1,0 +1,20 @@
+@page
+@{
+    ViewData["Title"] = "Coach delivery controls";
+    var repository = HttpContext.RequestServices.GetRequiredService<FbcHackApp.Web.Scheduling.ScheduleRepository>();
+}
+<p class="eyebrow">Facilitator only</p>
+<h1>Coach delivery controls</h1>
+<p>This application reads only released input files. Its managed identity must not have access to protected fixtures or answer keys.
+    Releasing the original pack is a separate, authorized data-owner task.</p>
+<section class="card">
+    <h2>Reset this delivery's results and history</h2>
+    <p>Delivery: <strong id="delivery-id">@repository.DeliveryId</strong>. This clears saved runs and decisions only in this namespace.
+        It does not change accounts, session keys or source fixtures.</p>
+    <form id="reset-form">
+        <label for="confirmation">Enter the delivery ID to confirm</label>
+        <input id="confirmation" required autocomplete="off" />
+        <button type="submit">Reset delivery</button>
+    </form>
+    <p id="reset-status" role="status"></p>
+</section>

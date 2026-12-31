@@ -1,0 +1,127 @@
+property,date,role,start,end,headcount
+CS,2026-12-21,Food service attendants,06:00,10:00,10
+CS,2026-12-21,Food service attendants,10:00,14:00,10
+CS,2026-12-21,Food service attendants,14:00,17:00,10
+CS,2026-12-21,Front desk,07:00,15:00,3
+CS,2026-12-21,Front desk,15:00,23:00,3
+CS,2026-12-21,Front desk,23:00,07:00,3
+CS,2026-12-21,Housekeeping,06:00,14:00,4
+CS,2026-12-21,Housekeeping,14:00,22:00,4
+CS,2026-12-21,Housekeeping,22:00,06:00,4
+CS,2026-12-21,Maintenance,06:00,10:00,2
+CS,2026-12-21,Maintenance,10:00,14:00,2
+CS,2026-12-21,Maintenance,14:00,18:00,2
+CS,2026-12-21,Night auditor,07:00,15:00,1
+CS,2026-12-21,Night auditor,15:00,23:00,1
+CS,2026-12-21,Night auditor,23:00,07:00,1
+CS,2026-12-21,Porter,08:00,12:00,2
+CS,2026-12-21,Porter,12:00,16:00,2
+CS,2026-12-21,Porter,16:00,20:00,2
+CS,2026-12-22,Food service attendants,06:00,10:00,10
+CS,2026-12-22,Food service attendants,10:00,14:00,10
+CS,2026-12-22,Food service attendants,14:00,17:00,10
+CS,2026-12-22,Front desk,07:00,15:00,3
+CS,2026-12-22,Front desk,15:00,23:00,3
+CS,2026-12-22,Front desk,23:00,07:00,3
+CS,2026-12-22,Housekeeping,06:00,14:00,4
+CS,2026-12-22,Housekeeping,14:00,22:00,4
+CS,2026-12-22,Housekeeping,22:00,06:00,4
+CS,2026-12-22,Maintenance,06:00,10:00,2
+CS,2026-12-22,Maintenance,10:00,14:00,2
+CS,2026-12-22,Maintenance,14:00,18:00,2
+CS,2026-12-22,Night auditor,07:00,15:00,1
+CS,2026-12-22,Night auditor,15:00,23:00,1
+CS,2026-12-22,Night auditor,23:00,07:00,1
+CS,2026-12-22,Porter,08:00,12:00,2
+CS,2026-12-22,Porter,12:00,16:00,2
+CS,2026-12-22,Porter,16:00,20:00,2
+CS,2026-12-23,Food service attendants,06:00,10:00,10
+CS,2026-12-23,Food service attendants,10:00,14:00,10
+CS,2026-12-23,Food service attendants,14:00,17:00,10
+CS,2026-12-23,Front desk,07:00,15:00,3
+CS,2026-12-23,Front desk,15:00,23:00,3
+CS,2026-12-23,Front desk,23:00,07:00,3
+CS,2026-12-23,Housekeeping,06:00,14:00,4
+CS,2026-12-23,Housekeeping,14:00,22:00,4
+CS,2026-12-23,Housekeeping,22:00,06:00,4
+CS,2026-12-23,Maintenance,06:00,10:00,2
+CS,2026-12-23,Maintenance,10:00,14:00,2
+CS,2026-12-23,Maintenance,14:00,18:00,2
+CS,2026-12-23,Night auditor,07:00,15:00,1
+CS,2026-12-23,Night auditor,15:00,23:00,1
+CS,2026-12-23,Night auditor,23:00,07:00,1
+CS,2026-12-23,Porter,08:00,12:00,2
+CS,2026-12-23,Porter,12:00,16:00,2
+CS,2026-12-23,Porter,16:00,20:00,2
+CS,2026-12-24,Food service attendants,06:00,10:00,10
+CS,2026-12-24,Food service attendants,10:00,14:00,10
+CS,2026-12-24,Food service attendants,14:00,17:00,10
+CS,2026-12-24,Front desk,07:00,15:00,3
+CS,2026-12-24,Front desk,15:00,23:00,3
+CS,2026-12-24,Front desk,23:00,07:00,3
+CS,2026-12-24,Housekeeping,06:00,14:00,4
+CS,2026-12-24,Housekeeping,14:00,22:00,4
+CS,2026-12-24,Housekeeping,22:00,06:00,4
+CS,2026-12-24,Maintenance,06:00,10:00,2
+CS,2026-12-24,Maintenance,10:00,14:00,2
+CS,2026-12-24,Maintenance,14:00,18:00,2
+CS,2026-12-24,Night auditor,07:00,15:00,1
+CS,2026-12-24,Night auditor,15:00,23:00,1
+CS,2026-12-24,Night auditor,23:00,07:00,1
+CS,2026-12-24,Porter,08:00,12:00,2
+CS,2026-12-24,Porter,12:00,16:00,2
+CS,2026-12-24,Porter,16:00,20:00,2
+CS,2026-12-25,Food service attendants,06:00,10:00,10
+CS,2026-12-25,Food service attendants,10:00,14:00,10
+CS,2026-12-25,Food service attendants,14:00,17:00,10
+CS,2026-12-25,Front desk,07:00,15:00,3
+CS,2026-12-25,Front desk,15:00,23:00,3
+CS,2026-12-25,Front desk,23:00,07:00,3
+CS,2026-12-25,Housekeeping,06:00,14:00,4
+CS,2026-12-25,Housekeeping,14:00,22:00,4
+CS,2026-12-25,Housekeeping,22:00,06:00,4
+CS,2026-12-25,Maintenance,06:00,12:00,2
+CS,2026-12-25,Maintenance,10:00,14:00,2
+CS,2026-12-25,Maintenance,14:00,18:00,2
+CS,2026-12-25,Night auditor,07:00,15:00,1
+CS,2026-12-25,Night auditor,15:00,23:00,1
+CS,2026-12-25,Night auditor,23:00,07:00,1
+CS,2026-12-25,Porter,08:00,12:00,2
+CS,2026-12-25,Porter,12:00,16:00,2
+CS,2026-12-25,Porter,16:00,20:00,2
+CS,2026-12-26,Food service attendants,06:00,10:00,10
+CS,2026-12-26,Food service attendants,10:00,14:00,10
+CS,2026-12-26,Food service attendants,14:00,17:00,10
+CS,2026-12-26,Front desk,07:00,15:00,3
+CS,2026-12-26,Front desk,15:00,23:00,3
+CS,2026-12-26,Front desk,23:00,07:00,3
+CS,2026-12-26,Housekeeping,06:00,14:00,4
+CS,2026-12-26,Housekeeping,14:00,22:00,4
+CS,2026-12-26,Housekeeping,22:00,06:00,4
+CS,2026-12-26,Maintenance,06:00,10:00,2
+CS,2026-12-26,Maintenance,10:00,14:00,2
+CS,2026-12-26,Maintenance,14:00,18:00,2
+CS,2026-12-26,Night auditor,07:00,15:00,1
+CS,2026-12-26,Night auditor,15:00,23:00,1
+CS,2026-12-26,Night auditor,23:00,07:00,1
+CS,2026-12-26,Porter,08:00,12:00,2
+CS,2026-12-26,Porter,12:00,16:00,2
+CS,2026-12-26,Porter,16:00,20:00,2
+CS,2026-12-27,Food service attendants,06:00,10:00,10
+CS,2026-12-27,Food service attendants,10:00,14:00,10
+CS,2026-12-27,Food service attendants,14:00,17:00,10
+CS,2026-12-27,Front desk,07:00,15:00,3
+CS,2026-12-27,Front desk,15:00,23:00,3
+CS,2026-12-27,Front desk,23:00,07:00,3
+CS,2026-12-27,Housekeeping,06:00,10:00,4
+CS,2026-12-27,Housekeeping,14:00,22:00,4
+CS,2026-12-27,Housekeeping,22:00,06:00,4
+CS,2026-12-27,Maintenance,06:00,10:00,2
+CS,2026-12-27,Maintenance,10:00,14:00,2
+CS,2026-12-27,Maintenance,14:00,18:00,2
+CS,2026-12-27,Night auditor,07:00,15:00,1
+CS,2026-12-27,Night auditor,15:00,23:00,1
+CS,2026-12-27,Night auditor,23:00,07:00,1
+CS,2026-12-27,Porter,08:00,12:00,2
+CS,2026-12-27,Porter,12:00,16:00,2
+CS,2026-12-27,Porter,16:00,20:00,2

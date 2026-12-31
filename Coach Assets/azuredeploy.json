@@ -1,0 +1,1090 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": "string",
+      "allowedValues": [
+        "westus3"
+      ]
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subscriptionId": {
+      "type": "string"
+    },
+    "principalId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "phase": {
+      "type": "string",
+      "defaultValue": "support",
+      "allowedValues": [
+        "support",
+        "model",
+        "project",
+        "app"
+      ]
+    },
+    "containerImage": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "projectEndpoint": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "agentName": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "agentVersion": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "agentInstructionsBytes": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "inputStage": {
+      "type": "string",
+      "defaultValue": "start",
+      "allowedValues": [
+        "start",
+        "history",
+        "validation",
+        "unexpected-versions",
+        "unexpected-offset",
+        "unexpected-drop",
+        "unexpected-role",
+        "unexpected-missing"
+      ]
+    }
+  },
+  "variables": {
+    "checkedGroup": "[if(equals(resourceGroup().name, parameters('resourceGroupName')), parameters('resourceGroupName'), fail('Destination resource group does not match the explicit input.'))]",
+    "checkedSubscription": "[if(equals(subscription().subscriptionId, parameters('subscriptionId')), parameters('subscriptionId'), fail('Destination subscription does not match the explicit input.'))]"
+  },
+  "resources": [
+    {
+      "condition": "[equals(parameters('phase'), 'support')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "hotel-support",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "principalId": {
+            "value": "[parameters('principalId')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "environmentName": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "allowedValues": [
+                "westus3"
+              ]
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "roleAssignmentNameOverrides": {
+              "type": "string",
+              "defaultValue": "{}"
+            }
+          },
+          "variables": {
+            "uniqueSuffix": "[uniqueString(resourceGroup().id)]",
+            "tags": {
+              "azd-env-name": "[parameters('environmentName')]"
+            },
+            "assignmentNames": "[json(parameters('roleAssignmentNameOverrides'))]",
+            "blobReader": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '2a2b9908-6ea1-4ae2-8e65-a410df84e7d1')]",
+            "blobContributor": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+            "acrPull": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]",
+            "acrPush": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8311e382-0749-4cb8-b61a-304f252e45ec')]",
+            "identityOperator": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'f1a07417-d97a-45cb-824c-7a7467783830')]",
+            "logReader": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '73c42c96-874c-492b-b04d-ab87d138a893')]",
+            "metricsPublisher": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2024-11-30",
+              "name": "[format('id-hotel-{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]"
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts",
+              "apiVersion": "2025-06-01",
+              "name": "[format('sthotel{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]",
+              "kind": "StorageV2",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "sku": {
+                "name": "Standard_LRS"
+              },
+              "properties": {
+                "accessTier": "Hot",
+                "supportsHttpsTrafficOnly": true,
+                "minimumTlsVersion": "TLS1_2",
+                "allowBlobPublicAccess": false,
+                "allowSharedKeyAccess": false,
+                "defaultToOAuthAuthentication": true,
+                "publicNetworkAccess": "Enabled"
+              }
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}', format('sthotel{0}', variables('uniqueSuffix')), 'default')]",
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}/{2}', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('sthotel{0}', variables('uniqueSuffix')), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}/{2}', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('sthotel{0}', variables('uniqueSuffix')), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}/{2}', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('sthotel{0}', variables('uniqueSuffix')), 'default')]"
+              ]
+            },
+            {
+              "type": "Microsoft.ContainerRegistry/registries",
+              "apiVersion": "2025-11-01",
+              "name": "[format('acrhotel{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "sku": {
+                "name": "Basic"
+              },
+              "properties": {
+                "adminUserEnabled": false,
+                "anonymousPullEnabled": false,
+                "networkRuleBypassAllowedForTasks": false,
+                "publicNetworkAccess": "Enabled",
+                "roleAssignmentMode": "LegacyRegistryPermissions",
+                "policies": {
+                  "azureADAuthenticationAsArmPolicy": {
+                    "status": "enabled"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces",
+              "apiVersion": "2025-07-01",
+              "name": "[format('log-hotel-{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "properties": {
+                "sku": {
+                  "name": "PerGB2018"
+                },
+                "retentionInDays": 30,
+                "workspaceCapping": {
+                  "dailyQuotaGb": 1
+                },
+                "features": {
+                  "disableLocalAuth": true,
+                  "enableLogAccessUsingOnlyResourcePermissions": true
+                },
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              }
+            },
+            {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[format('appi-hotel-{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]",
+              "kind": "web",
+              "properties": {
+                "Application_Type": "web",
+                "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]",
+                "DisableLocalAuth": true,
+                "IngestionMode": "LogAnalytics",
+                "publicNetworkAccessForIngestion": "Enabled",
+                "publicNetworkAccessForQuery": "Enabled"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.App/managedEnvironments",
+              "apiVersion": "2025-02-02-preview",
+              "name": "[format('cae-hotel-{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": "[variables('tags')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "properties": {
+                "appLogsConfiguration": {
+                  "destination": "azure-monitor"
+                },
+                "workloadProfiles": [
+                  {
+                    "name": "Consumption",
+                    "workloadProfileType": "Consumption",
+                    "enableFips": false
+                  }
+                ],
+                "zoneRedundant": false
+              }
+            },
+            {
+              "type": "Microsoft.Insights/diagnosticSettings",
+              "apiVersion": "2021-05-01-preview",
+              "scope": "[resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix')))]",
+              "name": "environment-logs",
+              "properties": {
+                "workspaceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]",
+                "logAnalyticsDestinationType": "Dedicated",
+                "logs": [
+                  {
+                    "category": "ContainerAppConsoleLogs",
+                    "enabled": true
+                  },
+                  {
+                    "category": "ContainerAppSystemLogs",
+                    "enabled": true
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix')))]",
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input')]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadInput'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobReader')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('blobReader')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results')]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadResults'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('blobContributor')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth')]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadAuth'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('blobContributor')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth')]",
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadPull'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('acrPull')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('acrPull')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadTelemetry'), guid(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('metricsPublisher')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('metricsPublisher')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                "[resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerBlob'), guid(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('blobContributor')))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('blobContributor')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerPush'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('acrPush')))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('acrPush')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerIdentity'), guid(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('identityOperator')))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('identityOperator')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerLogs'), guid(resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('logReader')))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('logReader')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            },
+            {
+              "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}/{2}', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'protected')]",
+              "properties": {
+                "publicAccess": "None"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', format('sthotel{0}', variables('uniqueSuffix')), 'default')]"
+              ]
+            }
+          ],
+          "outputs": {
+            "produced": {
+              "type": "object",
+              "value": {
+                "phase": "support",
+                "resourceGroupId": "[resourceGroup().id]",
+                "storageId": "[resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix')))]",
+                "storageName": "[format('sthotel{0}', variables('uniqueSuffix'))]",
+                "blobEndpoint": "[reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob]",
+                "inputContainerUri": "[format('{0}start-input', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]",
+                "resultsContainerUri": "[format('{0}results', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]",
+                "accountsBlobUri": "[format('{0}auth/accounts.json', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]",
+                "sessionKeysBlobUri": "[format('{0}auth/session-keys.xml', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]",
+                "protectedContainerUri": "[format('{0}protected', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]",
+                "identityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                "clientId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').clientId]",
+                "workloadPrincipalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "registryId": "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]",
+                "registryName": "[format('acrhotel{0}', variables('uniqueSuffix'))]",
+                "registryEndpoint": "[reference(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), '2025-11-01').loginServer]",
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix')))]",
+                "environmentDomain": "[reference(resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix'))), '2025-02-02-preview').defaultDomain]",
+                "appName": "[format('ca-hotel-{0}', variables('uniqueSuffix'))]",
+                "deliveryId": "[format('hotel-{0}', variables('uniqueSuffix'))]",
+                "predictedAppUrl": "[format('https://ca-hotel-{0}.{1}', variables('uniqueSuffix'), reference(resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix'))), '2025-02-02-preview').defaultDomain)]",
+                "workspaceId": "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]",
+                "workspaceCustomerId": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix'))), '2025-07-01').customerId]",
+                "insightsId": "[resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix')))]",
+                "telemetryConnectionString": "[reference(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), '2020-02-02').ConnectionString]",
+                "diagnosticId": "[extensionResourceId(resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix'))), 'Microsoft.Insights/diagnosticSettings', 'environment-logs')]",
+                "requiredAssignments": [
+                  {
+                    "key": "workloadInput",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadInput'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobReader')))]",
+                    "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input')]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input'), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadInput'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'start-input'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobReader')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "workloadResults",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadResults'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))]",
+                    "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results')]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results'), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadResults'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'results'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "workloadAuth",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadAuth'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))]",
+                    "scope": "[resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth')]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth'), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadAuth'), guid(resourceId('Microsoft.Storage/storageAccounts/blobServices/containers', format('sthotel{0}', variables('uniqueSuffix')), 'default', 'auth'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('blobContributor')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "workloadPull",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadPull'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('acrPull')))]",
+                    "scope": "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadPull'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('acrPull')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "workloadTelemetry",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadTelemetry'), guid(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('metricsPublisher')))]",
+                    "scope": "[resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadTelemetry'), guid(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('metricsPublisher')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "deployerBlob",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerBlob'), guid(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('blobContributor')))]",
+                    "scope": "[resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'deployerBlob'), guid(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('blobContributor')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "deployerPush",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerPush'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('acrPush')))]",
+                    "scope": "[resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'deployerPush'), guid(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('acrPush')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "deployerIdentity",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerIdentity'), guid(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('identityOperator')))]",
+                    "scope": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'deployerIdentity'), guid(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('identityOperator')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "deployerLogs",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerLogs'), guid(resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('logReader')))]",
+                    "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'deployerLogs'), guid(resourceId('Microsoft.OperationalInsights/workspaces', format('log-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('logReader')))), '2022-04-01')]"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "condition": "[equals(parameters('phase'), 'support')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "hotel-parent",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "principalId": {
+            "value": "[parameters('principalId')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "environmentName": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "allowedValues": [
+                "westus3"
+              ]
+            },
+            "principalId": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "uniqueSuffix": "[uniqueString(resourceGroup().id)]",
+            "foundryUser": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '53ca6127-db72-4b80-b1b0-d745d6d5456d')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.CognitiveServices/accounts",
+              "apiVersion": "2025-06-01",
+              "name": "[format('ai-hotel-{0}', variables('uniqueSuffix'))]",
+              "location": "[parameters('location')]",
+              "tags": {
+                "azd-env-name": "[parameters('environmentName')]"
+              },
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "kind": "AIServices",
+              "sku": {
+                "name": "S0"
+              },
+              "properties": {
+                "customSubDomainName": "[format('ai-hotel-{0}', variables('uniqueSuffix'))]",
+                "allowProjectManagement": true,
+                "disableLocalAuth": true,
+                "publicNetworkAccess": "Enabled"
+              }
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix')))]",
+              "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('foundryUser'))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('foundryUser')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix')))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "produced": {
+              "type": "object",
+              "value": {
+                "foundryId": "[resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix')))]",
+                "foundryName": "[format('ai-hotel-{0}', variables('uniqueSuffix'))]",
+                "parentPrincipalId": "[reference(resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix'))), '2025-06-01', 'full').identity.principalId]",
+                "requiredAssignments": [
+                  {
+                    "key": "deployerParentFoundry",
+                    "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('foundryUser'))]",
+                    "scope": "[resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix')))]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix'))), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.CognitiveServices/accounts', format('ai-hotel-{0}', variables('uniqueSuffix'))), parameters('principalId'), variables('foundryUser'))), '2022-04-01')]"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "condition": "[equals(parameters('phase'), 'app')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "hotel-application",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "containerImage": {
+            "value": "[parameters('containerImage')]"
+          },
+          "projectEndpoint": {
+            "value": "[parameters('projectEndpoint')]"
+          },
+          "agentName": {
+            "value": "[parameters('agentName')]"
+          },
+          "agentVersion": {
+            "value": "[parameters('agentVersion')]"
+          },
+          "agentInstructionsBytes": {
+            "value": "[parameters('agentInstructionsBytes')]"
+          },
+          "inputStage": {
+            "value": "[parameters('inputStage')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "environmentName": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "allowedValues": [
+                "westus3"
+              ]
+            },
+            "containerImage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "projectEndpoint": {
+              "type": "string",
+              "defaultValue": ""
+            },
+            "agentName": {
+              "type": "string"
+            },
+            "agentVersion": {
+              "type": "string"
+            },
+            "agentInstructionsBytes": {
+              "type": "string",
+              "defaultValue": ""
+            },
+            "inputStage": {
+              "type": "string",
+              "defaultValue": "start"
+            }
+          },
+          "variables": {
+            "uniqueSuffix": "[uniqueString(resourceGroup().id)]",
+            "appName": "[format('ca-hotel-{0}', variables('uniqueSuffix'))]",
+            "bindingReady": "[and(and(and(not(empty(parameters('projectEndpoint'))), not(empty(parameters('agentName')))), not(empty(parameters('agentVersion')))), not(empty(parameters('agentInstructionsBytes'))))]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.App/containerApps",
+              "apiVersion": "2025-07-01",
+              "name": "[variables('appName')]",
+              "location": "[parameters('location')]",
+              "tags": {
+                "azd-env-name": "[parameters('environmentName')]",
+                "azd-service-name": "web"
+              },
+              "identity": {
+                "type": "UserAssigned",
+                "userAssignedIdentities": {
+                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))))]": {}
+                }
+              },
+              "properties": {
+                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix')))]",
+                "workloadProfileName": "Consumption",
+                "configuration": {
+                  "activeRevisionsMode": "Single",
+                  "maxInactiveRevisions": 100,
+                  "registries": [
+                    {
+                      "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), '2025-11-01').loginServer]",
+                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix')))]"
+                    }
+                  ],
+                  "ingress": {
+                    "external": true,
+                    "allowInsecure": false,
+                    "targetPort": 8080,
+                    "transport": "auto",
+                    "traffic": [
+                      {
+                        "latestRevision": true,
+                        "weight": 100
+                      }
+                    ]
+                  }
+                },
+                "template": {
+                  "containers": [
+                    {
+                      "name": "web",
+                      "image": "[if(and(and(startsWith(parameters('containerImage'), format('{0}/hotel-review@sha256:', reference(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), '2025-11-01').loginServer)), equals(length(parameters('containerImage')), add(length(format('{0}/hotel-review@sha256:', reference(resourceId('Microsoft.ContainerRegistry/registries', format('acrhotel{0}', variables('uniqueSuffix'))), '2025-11-01').loginServer)), 64))), variables('bindingReady')), parameters('containerImage'), fail('Require the actual published scenario registry hotel-review SHA256 digest.'))]",
+                      "resources": {
+                        "cpu": "[json('0.5')]",
+                        "memory": "1Gi"
+                      },
+                      "env": [
+                        {
+                          "name": "ASPNETCORE_ENVIRONMENT",
+                          "value": "Production"
+                        },
+                        {
+                          "name": "ASPNETCORE_URLS",
+                          "value": "http://+:8080"
+                        },
+                        {
+                          "name": "APP_DELIVERY_ID",
+                          "value": "[format('hotel-{0}', variables('uniqueSuffix'))]"
+                        },
+                        {
+                          "name": "APP_INPUT_CONTAINER_URI",
+                          "value": "[format('{0}start-input', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]"
+                        },
+                        {
+                          "name": "APP_INPUT_STAGE",
+                          "value": "[parameters('inputStage')]"
+                        },
+                        {
+                          "name": "APP_RESULTS_CONTAINER_URI",
+                          "value": "[format('{0}results', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]"
+                        },
+                        {
+                          "name": "APP_ACCOUNTS_BLOB_URI",
+                          "value": "[format('{0}auth/accounts.json', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]"
+                        },
+                        {
+                          "name": "APP_SESSION_KEYS_BLOB_URI",
+                          "value": "[format('{0}auth/session-keys.xml', reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob)]"
+                        },
+                        {
+                          "name": "AZURE_CLIENT_ID",
+                          "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').clientId]"
+                        },
+                        {
+                          "name": "AZURE_STORAGE_BLOB_ENDPOINT",
+                          "value": "[reference(resourceId('Microsoft.Storage/storageAccounts', format('sthotel{0}', variables('uniqueSuffix'))), '2025-06-01').primaryEndpoints.blob]"
+                        },
+                        {
+                          "name": "AZURE_AI_PROJECT_ENDPOINT",
+                          "value": "[parameters('projectEndpoint')]"
+                        },
+                        {
+                          "name": "AZURE_AI_AGENT_NAME",
+                          "value": "[parameters('agentName')]"
+                        },
+                        {
+                          "name": "AZURE_AI_AGENT_VERSION",
+                          "value": "[parameters('agentVersion')]"
+                        },
+                        {
+                          "name": "AZURE_AI_AGENT_INSTRUCTIONS_BYTES",
+                          "value": "[parameters('agentInstructionsBytes')]"
+                        },
+                        {
+                          "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+                          "value": "[reference(resourceId('Microsoft.Insights/components', format('appi-hotel-{0}', variables('uniqueSuffix'))), '2020-02-02').ConnectionString]"
+                        },
+                        {
+                          "name": "AZURE_STORAGE_INPUT_CONTAINER",
+                          "value": "start-input"
+                        },
+                        {
+                          "name": "AZURE_STORAGE_RESULTS_CONTAINER",
+                          "value": "results"
+                        },
+                        {
+                          "name": "AZURE_STORAGE_AUTH_CONTAINER",
+                          "value": "auth"
+                        },
+                        {
+                          "name": "APP_PUBLIC_URL",
+                          "value": "[format('https://{0}.{1}', variables('appName'), reference(resourceId('Microsoft.App/managedEnvironments', format('cae-hotel-{0}', variables('uniqueSuffix'))), '2025-02-02-preview').defaultDomain)]"
+                        }
+                      ]
+                    }
+                  ],
+                  "scale": {
+                    "minReplicas": 0,
+                    "maxReplicas": 3,
+                    "cooldownPeriod": 300,
+                    "pollingInterval": 30,
+                    "rules": [
+                      {
+                        "name": "http",
+                        "http": {}
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "outputs": {
+            "produced": {
+              "type": "object",
+              "value": {
+                "phase": "app",
+                "appId": "[resourceId('Microsoft.App/containerApps', variables('appName'))]",
+                "appName": "[variables('appName')]",
+                "appUrl": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', variables('appName')), '2025-07-01').configuration.ingress.fqdn)]",
+                "image": "[parameters('containerImage')]",
+                "agentName": "[parameters('agentName')]",
+                "agentVersion": "[parameters('agentVersion')]"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "condition": "[equals(parameters('phase'), 'model')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "hotel-model",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "variables": {
+            "uniqueSuffix": "[uniqueString(resourceGroup().id)]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.CognitiveServices/accounts/deployments",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}', format('ai-hotel-{0}', variables('uniqueSuffix')), 'gpt-5-mini')]",
+              "sku": {
+                "name": "GlobalStandard",
+                "capacity": 10
+              },
+              "properties": {
+                "model": {
+                  "format": "OpenAI",
+                  "name": "gpt-5-mini",
+                  "version": "2025-08-07"
+                },
+                "versionUpgradeOption": "NoAutoUpgrade",
+                "raiPolicyName": "Microsoft.DefaultV2"
+              }
+            }
+          ],
+          "outputs": {
+            "produced": {
+              "type": "object",
+              "value": {
+                "phase": "model",
+                "modelId": "[resourceId('Microsoft.CognitiveServices/accounts/deployments', format('ai-hotel-{0}', variables('uniqueSuffix')), 'gpt-5-mini')]",
+                "modelName": "gpt-5-mini"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "condition": "[equals(parameters('phase'), 'project')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "hotel-project",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environmentName": {
+            "value": "[parameters('environmentName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "principalId": {
+            "value": "[parameters('principalId')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "environmentName": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "allowedValues": [
+                "westus3"
+              ]
+            },
+            "principalId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "roleAssignmentNameOverrides": {
+              "type": "string",
+              "defaultValue": "{}"
+            }
+          },
+          "variables": {
+            "uniqueSuffix": "[uniqueString(resourceGroup().id)]",
+            "assignmentNames": "[json(parameters('roleAssignmentNameOverrides'))]",
+            "foundryUser": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '53ca6127-db72-4b80-b1b0-d745d6d5456d')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.CognitiveServices/accounts/projects",
+              "apiVersion": "2025-06-01",
+              "name": "[format('{0}/{1}', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+              "identity": {
+                "type": "SystemAssigned"
+              },
+              "location": "[parameters('location')]",
+              "tags": {
+                "azd-env-name": "[parameters('environmentName')]"
+              },
+              "properties": {
+                "displayName": "Hotel Schedule Variance Review",
+                "description": "Derived synthetic schedule evidence only; no external business writes."
+              }
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('foundryUser')))]",
+              "properties": {
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), '2024-11-30').principalId]",
+                "principalType": "ServicePrincipal",
+                "roleDefinitionId": "[variables('foundryUser')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+              "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), parameters('principalId'), variables('foundryUser')))]",
+              "properties": {
+                "principalId": "[parameters('principalId')]",
+                "principalType": "User",
+                "roleDefinitionId": "[variables('foundryUser')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]"
+              ]
+            }
+          ],
+          "outputs": {
+            "produced": {
+              "type": "object",
+              "value": {
+                "phase": "project",
+                "projectId": "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+                "projectName": "hotel-review",
+                "projectEndpoint": "[reference(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), '2025-06-01').endpoints['AI Foundry API']]",
+                "requiredAssignments": [
+                  {
+                    "key": "workloadFoundry",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'workloadFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('foundryUser')))]",
+                    "scope": "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'workloadFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))), variables('foundryUser')))), '2022-04-01')]"
+                  },
+                  {
+                    "key": "deployerFoundry",
+                    "name": "[coalesce(tryGet(variables('assignmentNames'), 'deployerFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), parameters('principalId'), variables('foundryUser')))]",
+                    "scope": "[resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review')]",
+                    "properties": "[reference(extensionResourceId(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), 'Microsoft.Authorization/roleAssignments', coalesce(tryGet(variables('assignmentNames'), 'deployerFoundry'), guid(resourceId('Microsoft.CognitiveServices/accounts/projects', format('ai-hotel-{0}', variables('uniqueSuffix')), 'hotel-review'), parameters('principalId'), variables('foundryUser')))), '2022-04-01')]"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "PHASE_OUTPUTS": {
+      "type": "object",
+      "value": "[if(equals(parameters('phase'), 'support'), union(reference(resourceId('Microsoft.Resources/deployments', 'hotel-support'), '2025-04-01').outputs.produced.value, reference(resourceId('Microsoft.Resources/deployments', 'hotel-parent'), '2025-04-01').outputs.produced.value, createObject('requiredAssignments', concat(reference(resourceId('Microsoft.Resources/deployments', 'hotel-support'), '2025-04-01').outputs.produced.value.requiredAssignments, reference(resourceId('Microsoft.Resources/deployments', 'hotel-parent'), '2025-04-01').outputs.produced.value.requiredAssignments))), if(equals(parameters('phase'), 'model'), reference(resourceId('Microsoft.Resources/deployments', 'hotel-model'), '2025-04-01').outputs.produced.value, if(equals(parameters('phase'), 'project'), reference(resourceId('Microsoft.Resources/deployments', 'hotel-project'), '2025-04-01').outputs.produced.value, reference(resourceId('Microsoft.Resources/deployments', 'hotel-application'), '2025-04-01').outputs.produced.value)))]"
+    },
+    "AZURE_RESOURCE_GROUP": {
+      "type": "string",
+      "value": "[variables('checkedGroup')]"
+    },
+    "AZURE_LOCATION": {
+      "type": "string",
+      "value": "[parameters('location')]"
+    },
+    "AZURE_SUBSCRIPTION_ID": {
+      "type": "string",
+      "value": "[variables('checkedSubscription')]"
+    }
+  }
+}

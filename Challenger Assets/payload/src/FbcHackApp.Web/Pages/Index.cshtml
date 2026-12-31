@@ -1,0 +1,94 @@
+@page
+@{
+    ViewData["Title"] = "Weekly variance review";
+}
+<p class="eyebrow">Hotel operations / workforce management</p>
+<h1>Weekly variance review</h1>
+<p>Rama's team compares the exports. Elizabeth's team reviews the differences.
+    No action here changes a schedule, forecast or policy.</p>
+<aside class="notice" aria-label="Data limitation">
+    <strong>Builder-generated synthetic schedule inputs.</strong>
+    <p id="release-notice">Loading the selected stage. First Up Consultants is the provisional fictional operator label.</p>
+</aside>
+<noscript><p role="alert">Enable JavaScript to compare released exports and record review decisions.</p></noscript>
+<div id="schedule-workspace">
+    <section class="card" aria-labelledby="run-heading">
+        <h2 id="run-heading">1. Compare released exports</h2>
+        <form id="run-form">
+            <label for="batch">Released week</label>
+            <select id="batch" required disabled aria-describedby="batch-help"><option>Loading released weeks…</option></select>
+            <p id="batch-help">All staged inputs are supplied locally. An authorized installer loads each checkpoint into your group's Storage. There is no browser upload path.</p>
+            <button type="submit" class="primary" id="compare" disabled>Compare schedules</button>
+        </form>
+        <p id="action-status" role="status" aria-live="polite">Loading saved review history…</p>
+        <p id="action-error" role="alert" hidden></p>
+        <label for="run-select">Saved comparison</label>
+        <select id="run-select" aria-describedby="history-help"><option>No saved comparisons</option></select>
+        <p id="history-help">Unchanged findings keep their earlier decisions. Changed findings need a new review.</p>
+    </section>
+    <div id="result" hidden>
+        <div class="summary-grid">
+            <section class="card metric"><h2>Labor-hour difference</h2><strong id="hours">—</strong><p>Published minus plan. Incomplete totals are provisional.</p></section>
+            <section class="card metric"><h2>Findings to inspect</h2><strong id="findings-count">—</strong><p>Includes coverage changes even when total hours match.</p></section>
+            <section class="card metric"><h2>Input quality issues</h2><strong id="issues-count">—</strong><p>Broken rows are excluded; their days remain incomplete.</p></section>
+        </div>
+        <section class="card" aria-labelledby="ai-heading">
+            <h2 id="ai-heading">2. Interpret the evidence</h2>
+            <p id="agent-status" role="status">Agent integration not configured</p>
+            <p id="stage"></p>
+            <p class="muted">The qualitative summary uses complete-week aggregates. Evidence links cover only
+                the three largest absolute labor-hour findings, or fewer if fewer exist.
+                Computed tables remain the source of numbers. Evidence is possible context, not proof of cause.</p>
+            <div id="interpretation" aria-live="polite"></div>
+            <form id="chat-form">
+                <label for="question">Ask about this comparison</label>
+                <textarea id="question" rows="2" required maxlength="500" aria-describedby="chat-help"></textarea>
+                <p id="chat-help">Up to four requests per run, including failures. Ask about the weekly context or selected findings; no employee-level analysis.</p>
+                <button type="submit" id="ask" disabled>Ask Foundry</button>
+            </form>
+            <div id="chat-answer" aria-live="polite"></div>
+        </section>
+        <section class="card" aria-labelledby="findings-heading">
+            <h2 id="findings-heading">3. Review findings</h2>
+            <p>Choose a finding to inspect its plan, published block and decision history. Your signed-in account is recorded as reviewer.</p>
+            <label for="finding-search">Filter by property, role or change</label>
+            <input id="finding-search" type="search" placeholder="For example: Downtown" />
+            <div id="finding-list"></div>
+            <div id="finding-detail" hidden>
+                <h3 id="finding-title"></h3>
+                <pre id="block-detail"></pre>
+                <p id="finding-completeness"></p>
+                <div id="finding-evidence"></div>
+                <h3>Decision history</h3><div id="review-history" class="data-output"></div>
+                <form id="review-form">
+                    <label for="decision">Your decision</label>
+                    <select id="decision"><option>Accept</option><option>More analysis</option><option>Dismiss</option><option>Escalate</option></select>
+                    <label for="reason">Reason <span class="muted">(required to dismiss)</span></label>
+                    <textarea id="reason" maxlength="500" rows="2"></textarea>
+                    <label for="target">Simulated escalation target</label>
+                    <select id="target" disabled><option value="">Not an escalation</option><option>Area operations</option><option>Labor relations</option><option>Forecasting lead</option></select>
+                    <p>No message is sent. The supplied contacts map area operations to Elizabeth, forecasting to Rama and labor-relations liaison to Corey.</p>
+                    <button type="submit" id="save-review" class="primary">Save decision</button>
+                </form>
+            </div>
+        </section>
+        <section class="card">
+            <h2>Labor hours by property, role and day</h2>
+            <div class="data-output" id="labor-table"></div>
+            <details class="feature-help"><summary aria-describedby="hours-help">How are hours counted?</summary>
+                <p id="hours-help">Hours are duration times headcount, grouped by the shift's service date. Overnight shifts end on the following day. Broken rows do not count.</p></details>
+        </section>
+        <section class="card">
+            <h2>Hourly coverage changes</h2>
+            <p>Positive values mean more coverage; negative values mean less. Times are local export times, not converted time zones.</p>
+            <div class="data-output" id="coverage-table"></div>
+            <details class="feature-help"><summary aria-describedby="coverage-help">What is a staff-hour bin?</summary>
+                <p id="coverage-help">A bin counts headcount times the part of an hour covered. Three staff for a full hour is three staff-hours. Overnight bins use the actual next date.</p></details>
+        </section>
+        <section class="card"><h2>Input quality and comparison manifest</h2><div class="data-output" id="quality-table"></div><div class="data-output" id="source-table"></div><p id="run-meta"></p></section>
+        <section class="card"><h2>Eight-week recurrence</h2>
+            <p>Ranked by absolute cumulative labor-hour difference. “At least four of eight” remains proposed guidance, not an approved acceptance threshold. Load history at its documented checkpoint.</p>
+            <div class="data-output" id="recurrence-table"></div>
+        </section>
+    </div>
+</div>

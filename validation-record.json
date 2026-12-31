@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "fbc-skillable-local-validation",
+  "recordedAtUtc": "2026-12-31T21:34:30.849544+00:00",
+  "repositoryFingerprint": "af3bcb2fd86f71219da96e885b46f55e28cf3b01b8706cb9029a83814fe69b8e",
+  "resourcePolicyFingerprint": "6b2e3e879dfb56f584317cbe5b97c6057bd00c44ba465e8516b867f1cc332540",
+  "verifiedAtRecording": [
+    "skillable-delivery"
+  ],
+  "reportedPassedChecks": [
+    "coach-bicep-build",
+    "package-boundaries",
+    "participant-bicep-build",
+    "release-archives",
+    "skillable",
+    "skillable-arm-learner",
+    "skillable-arm-reference",
+    "skillable-delivery"
+  ],
+  "limitations": [
+    "Check results are recorded from local package evidence; this file is not authenticated.",
+    "Other reported checks are not independently verified or bound to the repository fingerprint.",
+    "Automated checks do not prove complete security or public-content review.",
+    "This record does not establish Azure deployment, runtime behavior, or Skillable import."
+  ]
+}

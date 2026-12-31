@@ -1,0 +1,8 @@
+property,date,role,start,end,headcount
+CC,2027-01-13,fsa,2 PM,5 PM,10
+AP,2027-01-11,night auditor,11:00 PM,7:00 AM,1
+DT,2027-01-12,front desk,7:00 AM,3:00 PM,3
+DT,2027-01-12,front desk,3:00 PM,11:00 PM,3
+CC,2027-01-11,housekeeping,8:00 AM,12:00 PM,5
+CC,2027-01-12,porter,8:00 AM,12:00 PM,1
+CC,2027-01-14,fsa,2 PM,5 PM,2

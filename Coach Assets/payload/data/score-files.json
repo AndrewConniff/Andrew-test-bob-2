@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "origin": "builder-generated",
+  "revision": "hotel-pack-v1",
+  "audience": "coach",
+  "files": [
+    {
+      "path": "case-ledger.csv",
+      "bytes": 251714,
+      "sha256": "9dda146d4f2d9c55d687ebf7562c3b30b81cad9a7231e617108adec657d25542"
+    },
+    {
+      "path": "history-key.json",
+      "bytes": 5111654,
+      "sha256": "6842b41c22bab54ce96ac997fbe3e5f9bb773db0fce2e396f0cb69d1087ed4cb"
+    },
+    {
+      "path": "pack-manifest.json",
+      "bytes": 87647,
+      "sha256": "73c3aeed6f510d446cd02540037c771be22402f66fe813b657e89e95ba20a7e1"
+    },
+    {
+      "path": "start-key.json",
+      "bytes": 561331,
+      "sha256": "a573eb8b883032b094b82e43a8442fccb305743a4653654315afa20c482bd153"
+    },
+    {
+      "path": "unexpected-key.json",
+      "bytes": 3395647,
+      "sha256": "326cafb914dffd2d00038d51ece12e7f4523ccf40c23e433977571e184128ef0"
+    },
+    {
+      "path": "validation-key.json",
+      "bytes": 543957,
+      "sha256": "77a6eb88a7ed12c68175278c6462901325f0cd01366e75eff552b80fdec0cf02"
+    }
+  ]
+}

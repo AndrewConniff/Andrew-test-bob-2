@@ -1,0 +1,3 @@
+note_id,property,date,role,plan_row_id,text
+validation-N1,CC,2027-01-20,Food service attendants,validation-week-CC-2-fsa-2,Synthetic reception preparation noted; this context does not establish why staffing changed.
+validation-N2,DT,2027-01-19,Front desk,,"Synthetic late arrival window noted; review coverage, not scheduler motive."

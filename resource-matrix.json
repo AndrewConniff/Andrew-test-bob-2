@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "acpSourceSha256": "5531c4cf2e1c5c957d9d33f55765920b298c7c3ea63eb394a2f287b6a7445a59",
+  "audiences": {
+    "participant": [
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+        "apiVersion": "2024-11-30",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts",
+        "apiVersion": "2025-06-01",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.ContainerRegistry/registries",
+        "apiVersion": "2025-11-01",
+        "sku": {
+          "name": "Basic"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.OperationalInsights/workspaces",
+        "apiVersion": "2025-07-01",
+        "sku": null,
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Insights/components",
+        "apiVersion": "2020-02-02",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.App/managedEnvironments",
+        "apiVersion": "2025-02-02-preview",
+        "sku": null,
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Insights/diagnosticSettings",
+        "apiVersion": "2021-05-01-preview",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.CognitiveServices/accounts",
+        "apiVersion": "2025-06-01",
+        "sku": {
+          "name": "S0"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.App/containerApps",
+        "apiVersion": "2025-07-01",
+        "sku": null,
+        "identity": {
+          "type": "UserAssigned",
+          "userAssignedIdentities": {
+            "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))))]": {}
+          }
+        }
+      }
+    ],
+    "coach": [
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+        "apiVersion": "2024-11-30",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts",
+        "apiVersion": "2025-06-01",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.ContainerRegistry/registries",
+        "apiVersion": "2025-11-01",
+        "sku": {
+          "name": "Basic"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.OperationalInsights/workspaces",
+        "apiVersion": "2025-07-01",
+        "sku": null,
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Insights/components",
+        "apiVersion": "2020-02-02",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.App/managedEnvironments",
+        "apiVersion": "2025-02-02-preview",
+        "sku": null,
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Insights/diagnosticSettings",
+        "apiVersion": "2021-05-01-preview",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.CognitiveServices/accounts",
+        "apiVersion": "2025-06-01",
+        "sku": {
+          "name": "S0"
+        },
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.App/containerApps",
+        "apiVersion": "2025-07-01",
+        "sku": null,
+        "identity": {
+          "type": "UserAssigned",
+          "userAssignedIdentities": {
+            "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', format('id-hotel-{0}', variables('uniqueSuffix'))))]": {}
+          }
+        }
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.CognitiveServices/accounts/deployments",
+        "apiVersion": "2025-06-01",
+        "sku": {
+          "name": "GlobalStandard",
+          "capacity": 10
+        },
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Resources/deployments",
+        "apiVersion": "2025-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.CognitiveServices/accounts/projects",
+        "apiVersion": "2025-06-01",
+        "sku": null,
+        "identity": {
+          "type": "SystemAssigned"
+        }
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      },
+      {
+        "type": "Microsoft.Authorization/roleAssignments",
+        "apiVersion": "2022-04-01",
+        "sku": null,
+        "identity": null
+      }
+    ]
+  }
+}

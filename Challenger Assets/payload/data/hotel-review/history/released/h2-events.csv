@@ -1,0 +1,3 @@
+event_id,property,date,role,event_type,text
+h2-E1,CC,2026-11-25,,synthetic reception,Reception calendar context only; no causal attribution.
+h2-E2,CS,2026-11-28,Maintenance,synthetic inspection,Inspection calendar item; unrelated to other properties.

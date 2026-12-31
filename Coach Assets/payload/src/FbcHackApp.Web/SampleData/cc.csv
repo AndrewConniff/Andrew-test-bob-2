@@ -1,0 +1,5 @@
+property,date,role,start,end,headcount
+CC,2027-01-13,food service attendants,14:00,17:00,14
+CC,2027-01-11,housekeeping,08:00,12:00,3
+CC,2027-01-12,porter,10:00,14:00,1
+CC,2027-01-15,porter,09:00,12:00,1
