@@ -41,7 +41,7 @@ Reference test source is retained for provenance; it is not a new test gate or a
 ## Execution boundary
 
 `azure.yaml` and group-scoped `infra/main.bicep` provide the FBC runtime route.
-Supply subscription, existing resource group, explicit `westus3`, independent environment and actual human principal.
+Supply subscription, existing resource group, explicit region, independent environment and actual human principal.
 The installer verifies existing group/target, exact producers and scoped grants before consumers.
 After separate authorization it initializes inputs, source-bound image and both local accounts,
 then provisions model/project, installs an immutable external agent and rolls out the app.

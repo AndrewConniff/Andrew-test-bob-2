@@ -13,7 +13,7 @@ No schedule/rule changes, employee analysis, external dispatch, new services or 
 - [Challenger Assets](Challenger%20Assets/README.md): provided support and Foundry parent; learners own agent work.
 - [Coach Assets](Coach%20Assets/README.md): complete independent reference source and external-agent producer.
 - [Challenger Instructions](Challenger%20Instructions/README.md): three core pages plus two optional bonuses.
-- [Coach Instructions](Coach%20Instructions/README.md): exact shared copies, solution and Finale.
+- [Coach Instructions](Coach%20Instructions/README.md): fast-track challenge pages, solution and Finale.
 
 The event is 10 minutes kickoff, 150 minutes build (40/40/40/30) and 20 minutes wrap-up.
 All 294 original input files are retained with exact byte hashes/schemas and instructed checkpoint loading.
@@ -22,6 +22,8 @@ The coach additionally has six independent expected-result/provenance files, nev
 ## Setup and Skillable import
 
 Each audience is a complete resource-group deployment, not a mode of one shared template.
+Pass your Azure region to Prepare (or `Deploy.ps1 -Region`). Unsupported regions are refused by the script and
+the template; the list is in `Deploy.ps1`.
 Use that folder's Prepare to resolve authorized destination inputs and invoke canonical Deploy/Initialize.
 No cloud operations are authorized by this repository or its local validation record.
 The operator separately confirms existing `Solution_Group` for coach and a selected `Starter_Group01`
@@ -69,7 +71,6 @@ Future source-bound builds, destination setup, identity/runtime and live accepta
 
 ## Publication state
 
-GitHub-ready local delivery for selected `AndrewConniff/Andrew-test-bob-2`; unpublished.
-Branch and exact public additions/replacements/deletions require conductor review and actual user confirmation.
-No GitHub operation, publication approval or event deployment occurred.
+Published to `AndrewConniff/Andrew-test-bob-2`. `validation-record.json` records the local checks.
+No Azure or event deployment occurred from this repository.
 **packages validated; event not deployed** is the local completion boundary, not a runtime claim.

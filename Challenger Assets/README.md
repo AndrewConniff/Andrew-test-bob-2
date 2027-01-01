@@ -6,10 +6,10 @@ Use this folder independently; it never needs the other audience or the referenc
 
 ## Authorized future setup
 
-Target an existing `Starter_Group01 through Starter_Group05` group in `westus3`; the operator must confirm actual
-profile mapping,
+Target an existing `Starter_Group01 through Starter_Group05` group; the operator must confirm actual profile mapping,
 assignment mode/effective policy, quota, region eligibility and scoped human Azure/Entra read/write authority.
-Both destination inputs are mandatory with no defaults. No script signs in, changes CLI defaults
+All destination inputs, including the Azure region, are mandatory with no defaults. Deploy.ps1 lists and
+refuses regions where the lab cannot run. No script signs in, changes CLI defaults
 or creates a group. The source guide's historical `Coach_Group` mapping is NOT this delivery mapping.
 
 Use existing Azure CLI human authentication, Python 3.10+, PowerShell and the .NET 10 runtime
@@ -17,12 +17,12 @@ for the verified published account initializer. Future ACR builds use the includ
 and lockfile, not a local SDK/Docker gate or a reference image. Do not install dependencies during packaging.
 
 ```powershell
-./Prepare.ps1 -SubscriptionId '<subscription-id>' -ResourceGroup 'Starter_Group01'
+./Prepare.ps1 -SubscriptionId '<subscription-id>' -ResourceGroup 'Starter_Group01' -Region '<region>'
 ```
 
 Run only after the destination operator authorizes provisioning, scoped RBAC, image upload/build charges,
 local account initialization and support initialization.
-Prepare resolves the actual signed-in human object ID and existing group/location automatically,
+Prepare resolves the actual signed-in human object ID and existing group automatically,
 temporarily supplies the nonsecret parameter values, invokes canonical Deploy and restores placeholders.
 Direct Deploy with the shipped empty target/principal values fails closed; never replace them with dummy IDs.
 No manually supplied endpoint, identity, registry, image digest or assumed agent version is required.

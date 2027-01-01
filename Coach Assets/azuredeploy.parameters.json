@@ -5,8 +5,8 @@
     "environmentName": {
       "value": ""
     },
-    "location": {
-      "value": "westus3"
+    "region": {
+      "value": ""
     },
     "resourceGroupName": {
       "value": ""

@@ -8,8 +8,10 @@
     Subscription containing the existing Skillable resource group.
 .PARAMETER ResourceGroup
     Existing, audience-appropriate Skillable resource group.
+.PARAMETER Region
+    Azure region for the lab resources, for example eastus2. Regions in $blockedRegions are refused.
 .EXAMPLE
-    .\Deploy.ps1 -SubscriptionId '<subscription-id>' -ResourceGroup 'Starter_Group01'
+    .\Deploy.ps1 -SubscriptionId '<subscription-id>' -ResourceGroup 'Starter_Group01' -Region 'eastus2'
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -19,10 +21,20 @@ param(
 
     [Parameter(Mandatory = $true)]
     [ValidateNotNullOrEmpty()]
-    [string]$ResourceGroup
+    [string]$ResourceGroup,
+
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string]$Region
 )
 
 $ErrorActionPreference = 'Stop'
+# Regions where this lab cannot be deployed; filled in when the package is built.
+$blockedRegions = @('australiacentral', 'australiacentral2', 'australiasoutheast', 'austriaeast', 'belgiumcentral', 'brazilsouth', 'brazilsoutheast', 'canadacentral', 'centralindia', 'chilecentral', 'denmarkeast', 'eastasia', 'francesouth', 'germanynorth', 'indiasouthcentral', 'indonesiacentral', 'israelcentral', 'italynorth', 'japanwest', 'jioindiacentral', 'jioindiawest', 'koreasouth', 'malaysiawest', 'mexicocentral', 'newzealandnorth', 'northeurope', 'norwaywest', 'qatarcentral', 'southafricawest', 'southeastasia3', 'switzerlandwest', 'taiwannorth', 'uaecentral', 'ukwest', 'westcentralus', 'westindia', 'westus2')
+$location = ($Region -replace '\s', '').ToLowerInvariant()
+if ($blockedRegions -contains $location) {
+    throw "This lab cannot be deployed to '$location'. Choose a region outside: $($blockedRegions -join ', ')"
+}
 $audience = Split-Path -Path $PSScriptRoot -Leaf
 if ($audience -eq 'Challenger Assets') {
     if ($ResourceGroup -notmatch '^Starter_Group0[1-5]$') {
@@ -59,6 +71,7 @@ if ($PSCmdlet.ShouldProcess($target, "Deploy $audience and initialize its assets
     if (Test-Path -LiteralPath $parameters -PathType Leaf) {
         $arguments += @('--parameters', "@$parameters")
     }
+    $arguments += @('--parameters', "region=$location")
     & az @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Azure resource deployment failed; initialization was not run.' }
     & $initializer -SubscriptionId $SubscriptionId -ResourceGroup $ResourceGroup

@@ -37,8 +37,9 @@ def configure(args: argparse.Namespace) -> None:
                                    + project_id + "?api-version=2025-06-01"])
     endpoint = project["properties"]["endpoints"]["AI Foundry API"].rstrip("/")
     parsed = urlsplit(endpoint)
+    region = az(args.subscription, ["resource", "show", "--ids", foundation["foundryId"]])["location"].lower()
     if project["id"].lower() != project_id.lower() or not project.get("identity", {}).get("principalId") \
-        or project["properties"].get("provisioningState") != "Succeeded" or project["location"] != "westus3" \
+        or project["properties"].get("provisioningState") != "Succeeded" or project["location"].lower() != region \
         or parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".services.ai.azure.com") \
         or parsed.path != "/api/projects/" + args.project_name or parsed.query or parsed.fragment \
         or parsed.username or parsed.password or parsed.port not in (None, 443):
@@ -118,7 +119,7 @@ def configure(args: argparse.Namespace) -> None:
     parameters = json.loads(original)["parameters"]
     parameters.update({key: {"value": value} for key, value in {
         "environmentName": args.resource_group.lower().replace("_", "-"), "resourceGroupName": args.resource_group,
-        "location": "westus3", "principalId": az(args.subscription, ["ad", "signed-in-user", "show", "--query", "id"])
+        "region": region, "principalId": az(args.subscription, ["ad", "signed-in-user", "show", "--query", "id"])
     }.items()})
     values = {"containerImage": app["image"], "projectEndpoint": endpoint, "agentName": args.agent_name,
               "agentVersion": version, "agentInstructionsBytes": str(len(instructions.encode("utf-8"))),

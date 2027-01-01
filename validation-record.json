@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "kind": "fbc-skillable-local-validation",
-  "recordedAtUtc": "2026-12-31T21:34:30.849544+00:00",
-  "repositoryFingerprint": "af3bcb2fd86f71219da96e885b46f55e28cf3b01b8706cb9029a83814fe69b8e",
-  "resourcePolicyFingerprint": "6b2e3e879dfb56f584317cbe5b97c6057bd00c44ba465e8516b867f1cc332540",
+  "recordedAtUtc": "2027-01-01T00:27:21.338348+00:00",
+  "repositoryFingerprint": "fabd803c4972902e6574a8a7b4c88d44706c79522a9d9df7ebbbd97ac3847261",
+  "resourcePolicyFingerprint": "b5438860018a04830879bc880cd265b0bb99c6314c371011e91443e2785d9faf",
   "verifiedAtRecording": [
     "skillable-delivery"
   ],

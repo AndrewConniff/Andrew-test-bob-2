@@ -91,6 +91,7 @@ def outputs(path: str | Path) -> dict:
 def verify_foundation(subscription: str, group: str, produced: dict) -> dict:
     scope = target(subscription, group)
     az(subscription, ["group", "show", "--name", group])  # Must already exist; never create a group.
+    locations = set()
     for key, kind in (("storageId", "Microsoft.Storage/storageAccounts"),
                       ("registryId", "Microsoft.ContainerRegistry/registries"),
                       ("identityId", "Microsoft.ManagedIdentity/userAssignedIdentities"),
@@ -98,7 +99,8 @@ def verify_foundation(subscription: str, group: str, produced: dict) -> dict:
                       ("foundryId", "Microsoft.CognitiveServices/accounts")):
         owned_id(produced.get(key, ""), scope, kind)
         actual = az(subscription, ["resource", "show", "--ids", produced[key]])
-        if actual["id"].lower() != produced[key].lower() or actual.get("location", "").lower() != "westus3":
+        locations.add(actual.get("location", "").lower())
+        if actual["id"].lower() != produced[key].lower() or len(locations) != 1 or "" in locations:
             raise InstallError("Foundation readback does not match its target/region.")
     account = az(subscription, ["storage", "account", "show", "--name", produced["storageName"],
                                 "--resource-group", group])
@@ -128,7 +130,7 @@ def same_azd_target(subscription: str, group: str) -> dict:
     values = azd_values()
     if values.get("AZURE_SUBSCRIPTION_ID", "").lower() != subscription.lower() \
             or values.get("AZURE_RESOURCE_GROUP", "").lower() != group.lower() \
-            or values.get("AZURE_LOCATION") != "westus3":
+            or not values.get("AZURE_LOCATION"):
         raise InstallError("Select this package's independent azd environment with the exact destination first.")
     return values
 

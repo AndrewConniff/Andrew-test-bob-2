@@ -18,7 +18,7 @@ The complete initializer payload retains participant `scripts/package/Initialize
 and all supporting data/build files. Root `Deploy.ps1` requires mandatory subscription/group inputs without defaults.
 
 Final assembly must supply required nonsecret ARM inputs from the explicit existing destination
-and actual signed-in deployer: `environmentName`, `resourceGroupName`, `principalId`, `location=westus3`;
+and actual signed-in deployer: `environmentName`, `resourceGroupName`, `principalId`, `region`;
 subscription/group inputs have no defaults. Foundation is ARM phase `support`, never an externally linked template.
 Keep initialization payload complete and derive actual outputs from that exact deployment.
 The root initializer performs support producer installation, then consumes the own-image app phase;

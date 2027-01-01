@@ -6,11 +6,8 @@
       "type": "string",
       "minLength": 1
     },
-    "location": {
-      "type": "string",
-      "allowedValues": [
-        "westus3"
-      ]
+    "region": {
+      "type": "string"
     },
     "resourceGroupName": {
       "type": "string",
@@ -65,6 +62,47 @@
     }
   },
   "variables": {
+    "$fxv#0": [
+      "australiacentral",
+      "australiacentral2",
+      "australiasoutheast",
+      "austriaeast",
+      "belgiumcentral",
+      "brazilsouth",
+      "brazilsoutheast",
+      "canadacentral",
+      "centralindia",
+      "chilecentral",
+      "denmarkeast",
+      "eastasia",
+      "francesouth",
+      "germanynorth",
+      "indiasouthcentral",
+      "indonesiacentral",
+      "israelcentral",
+      "italynorth",
+      "japanwest",
+      "jioindiacentral",
+      "jioindiawest",
+      "koreasouth",
+      "malaysiawest",
+      "mexicocentral",
+      "newzealandnorth",
+      "northeurope",
+      "norwaywest",
+      "qatarcentral",
+      "southafricawest",
+      "southeastasia3",
+      "switzerlandwest",
+      "taiwannorth",
+      "uaecentral",
+      "ukwest",
+      "westcentralus",
+      "westindia",
+      "westus2"
+    ],
+    "blockedRegions": "[variables('$fxv#0')]",
+    "location": "[if(contains(variables('blockedRegions'), toLower(parameters('region'))), fail(format('This hack cannot be deployed to {0}. Blocked regions: {1}', parameters('region'), join(variables('blockedRegions'), ', '))), toLower(parameters('region')))]",
     "checkedGroup": "[if(equals(resourceGroup().name, parameters('resourceGroupName')), parameters('resourceGroupName'), fail('Destination resource group does not match the explicit input.'))]"
   },
   "resources": [
@@ -83,7 +121,7 @@
             "value": "[parameters('environmentName')]"
           },
           "location": {
-            "value": "[parameters('location')]"
+            "value": "[variables('location')]"
           },
           "principalId": {
             "value": "[parameters('principalId')]"
@@ -97,10 +135,7 @@
               "type": "string"
             },
             "location": {
-              "type": "string",
-              "allowedValues": [
-                "westus3"
-              ]
+              "type": "string"
             },
             "principalId": {
               "type": "string",
@@ -552,7 +587,7 @@
             "value": "[parameters('environmentName')]"
           },
           "location": {
-            "value": "[parameters('location')]"
+            "value": "[variables('location')]"
           },
           "principalId": {
             "value": "[parameters('principalId')]"
@@ -566,10 +601,7 @@
               "type": "string"
             },
             "location": {
-              "type": "string",
-              "allowedValues": [
-                "westus3"
-              ]
+              "type": "string"
             },
             "principalId": {
               "type": "string"
@@ -645,7 +677,7 @@
             "value": "[parameters('environmentName')]"
           },
           "location": {
-            "value": "[parameters('location')]"
+            "value": "[variables('location')]"
           },
           "containerImage": {
             "value": "[parameters('containerImage')]"
@@ -674,10 +706,7 @@
               "type": "string"
             },
             "location": {
-              "type": "string",
-              "allowedValues": [
-                "westus3"
-              ]
+              "type": "string"
             },
             "containerImage": {
               "type": "string",
@@ -881,7 +910,7 @@
     },
     "AZURE_LOCATION": {
       "type": "string",
-      "value": "[parameters('location')]"
+      "value": "[variables('location')]"
     }
   }
 }

@@ -10,7 +10,7 @@ Use one independent existing resource group, subscription and named azd environm
 FBC event names are in the planned event manifest; Skillable delivery maps the coach to `Coach_Group`.
 Each team uses its own independent destination; no reference target, URL, identity or state is inherited.
 Mandatory inputs have no target defaults: subscription ID, existing resource group, environment name,
-actual signed-in human object ID and explicit policy-permitted `westus3`.
+actual signed-in human object ID and an explicit `region`. Any region works except those `Deploy.ps1` refuses.
 The Bicep entry point verifies subscription/group against deployment scope; installers never create a group.
 
 Before future execution, the access owner verifies scenario-scoped human control/data administration,

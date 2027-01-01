@@ -50,7 +50,8 @@ azd env set AZURE_SUBSCRIPTION_ID $subscription
 if ($LASTEXITCODE -ne 0) { throw 'Subscription configuration failed.' }
 azd env set AZURE_RESOURCE_GROUP $group
 if ($LASTEXITCODE -ne 0) { throw 'Group configuration failed.' }
-azd env set AZURE_LOCATION westus3
+$region = '[Azure region, for example eastus2; infra\blocked-regions.json lists unsupported regions]'
+azd env set AZURE_LOCATION $region
 if ($LASTEXITCODE -ne 0) { throw 'Destination configuration failed.' }
 $principal = az ad signed-in-user show --subscription $subscription --query id --output tsv
 if ($LASTEXITCODE -ne 0) { throw 'Actual human principal readback failed.' }

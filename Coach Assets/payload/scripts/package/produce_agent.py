@@ -41,8 +41,9 @@ def produce(subscription: str, group: str, foundation: dict, private, *, allow_c
                                "https://management.azure.com" + project_id + "?api-version=2025-06-01"])
     endpoint = project["properties"]["endpoints"]["AI Foundry API"].rstrip("/")
     parsed = urlsplit(endpoint)
+    account = az(subscription, ["resource", "show", "--ids", foundation["foundryId"]])
     if project["id"].lower() != project_id.lower() or not project.get("identity", {}).get("principalId") \
-            or project.get("location", "").lower() != "westus3" \
+            or project.get("location", "").lower() != account["location"].lower() \
             or project["properties"].get("provisioningState") != "Succeeded" \
             or parsed.scheme != "https" or not parsed.hostname \
             or not parsed.hostname.endswith(".services.ai.azure.com") or parsed.port not in (None, 443) \

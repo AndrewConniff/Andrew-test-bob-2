@@ -85,7 +85,7 @@ def main() -> int:
         human = az(args.subscription, ["ad", "signed-in-user", "show", "--query", "id"])
         if parameters["principalId"]["value"] != human \
             or parameters["resourceGroupName"]["value"] != args.resource_group \
-            or parameters["location"]["value"] != "westus3":
+            or not parameters["region"]["value"]:
             raise InstallError("Run Prepare.ps1 with the authorized human and exact destination first.")
         support = module_outputs(args.subscription, args.resource_group, "hotel-support")
         parent = module_outputs(args.subscription, args.resource_group, "hotel-parent")

@@ -14,7 +14,7 @@ Do not run either deployment route while packaging.
 
 Each audience needs independent complete ARM, Deploy/Initialize wrappers, manifest and payload;
 no sibling package, reference group or source directory may be required after export.
-Mandatory nonsecret parameters are destination subscription ID, existing resource group, explicit `westus3`,
+Mandatory nonsecret parameters are destination subscription ID, existing resource group, explicit `region`,
 environment name and actual authorized human principal. Image/binding values are producer outputs, not defaults.
 Skillable's coach destination is `Coach_Group`; FBC's event coach names come from the planned event manifest.
 The ARM wrapper must preserve the same serial support, data/image/accounts, model, project, external-agent,
